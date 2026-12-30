@@ -1,4 +1,5 @@
 import { useRef, useEffect } from "react";
+import * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./App.css";
@@ -41,13 +42,205 @@ const projects = [
 ];
 
 const skills = [
-  "HTML5", "CSS3", "JavaScript", "React.js", "API Integration",
-  "Async/Await", "Git", "GitHub", "Responsive Design", "Vite",
+  "HTML5", "CSS3", "JavaScript", "React.js",
+  "API Integration", "Async/Await", "Git",
+  "GitHub", "Responsive Design", "Vite",
 ];
 
+function ThreeScene() {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    let renderer;
+
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+      });
+    } catch (error) {
+      console.error("WebGL unavailable:", error);
+      return;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+    renderer.setClearColor(0x000000, 0);
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      canvas.clientWidth / canvas.clientHeight,
+      0.1,
+      100
+    );
+    camera.position.z = 7;
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const geometry = new THREE.TorusKnotGeometry(1.35, 0.38, 180, 24, 2, 3);
+    const material = new THREE.MeshStandardMaterial({
+      color: 0x9b63ff,
+      metalness: 0.75,
+      roughness: 0.22,
+      wireframe: true,
+    });
+
+    const knot = new THREE.Mesh(geometry, material);
+    group.add(knot);
+
+    const innerGeometry = new THREE.IcosahedronGeometry(0.65, 2);
+    const innerMaterial = new THREE.MeshStandardMaterial({
+      color: 0xd9baff,
+      metalness: 0.85,
+      roughness: 0.15,
+      wireframe: true,
+    });
+
+    const inner = new THREE.Mesh(innerGeometry, innerMaterial);
+    group.add(inner);
+
+    const ringMaterial = new THREE.MeshBasicMaterial({
+      color: 0x9d6bff,
+      transparent: true,
+      opacity: 0.5,
+    });
+
+    const rings = [];
+
+    for (let i = 0; i < 3; i++) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(2.15 + i * 0.25, 0.008, 8, 160),
+        ringMaterial.clone()
+      );
+      ring.rotation.x = Math.PI / 2 + i * 0.35;
+      ring.rotation.y = i * 0.7;
+      group.add(ring);
+      rings.push(ring);
+    }
+
+    const particleCount = 700;
+    const positions = new Float32Array(particleCount * 3);
+
+    for (let i = 0; i < particleCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 10;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
+    }
+
+    const particleGeometry = new THREE.BufferGeometry();
+    particleGeometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(positions, 3)
+    );
+
+    const particleMaterial = new THREE.PointsMaterial({
+      color: 0xc39aff,
+      size: 0.025,
+      transparent: true,
+      opacity: 0.8,
+    });
+
+    const particles = new THREE.Points(
+      particleGeometry,
+      particleMaterial
+    );
+    scene.add(particles);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.4));
+
+    const purpleLight = new THREE.PointLight(0x9c55ff, 35);
+    purpleLight.position.set(3, 3, 4);
+    scene.add(purpleLight);
+
+    const blueLight = new THREE.PointLight(0x4433ff, 20);
+    blueLight.position.set(-4, -2, 2);
+    scene.add(blueLight);
+
+    let mouseX = 0;
+    let mouseY = 0;
+    let frameId;
+
+    const onPointerMove = (event) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseX = ((event.clientX - rect.left) / rect.width - 0.5) * 0.8;
+      mouseY = ((event.clientY - rect.top) / rect.height - 0.5) * 0.8;
+    };
+
+    const resize = () => {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    };
+
+    canvas.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("resize", resize);
+
+    const clock = new THREE.Clock();
+
+    const animate = () => {
+      frameId = requestAnimationFrame(animate);
+
+      const elapsed = clock.getElapsedTime();
+
+      group.rotation.y +=
+        (mouseX * 0.7 - group.rotation.y) * 0.025;
+      group.rotation.x +=
+        (mouseY * 0.7 - group.rotation.x) * 0.025;
+
+      knot.rotation.x = elapsed * 0.12;
+      knot.rotation.z = elapsed * 0.08;
+
+      inner.rotation.x = -elapsed * 0.25;
+      inner.rotation.y = elapsed * 0.3;
+
+      rings.forEach((ring, index) => {
+        ring.rotation.z = elapsed * (0.1 + index * 0.04);
+      });
+
+      particles.rotation.y = elapsed * 0.015;
+
+      renderer.render(scene, camera);
+    };
+
+    animate();
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      canvas.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("resize", resize);
+
+      geometry.dispose();
+      material.dispose();
+      innerGeometry.dispose();
+      innerMaterial.dispose();
+      particleGeometry.dispose();
+      particleMaterial.dispose();
+      rings.forEach((ring) => {
+        ring.geometry.dispose();
+        ring.material.dispose();
+      });
+
+      renderer.dispose();
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="three-canvas" />;
+}
+
 function App() {
-  const heroRef = useRef(null);
   const mainRef = useRef(null);
+  const profileRef = useRef(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -59,36 +252,22 @@ function App() {
         ease: "power3.out",
       });
 
-      gsap.from(".hero-visual", {
+      gsap.from(".profile-card", {
         opacity: 0,
-        x: 100,
-        rotateY: -25,
+        scale: 0.8,
+        rotateY: -20,
         duration: 1.4,
         ease: "power3.out",
       });
 
-      gsap.to(".hero-visual", {
-        y: -90,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".hero",
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
-        },
-      });
-
       gsap.utils.toArray(".section").forEach((section) => {
-        const items = section.querySelectorAll(
+        gsap.from(section.querySelectorAll(
           ".eyebrow, h2, .section-text, .stats, .skill-list, .project-card, .contact-email, .socials"
-        );
-
-        gsap.from(items, {
+        ), {
           opacity: 0,
-          y: 55,
+          y: 45,
           duration: 0.8,
-          stagger: 0.12,
-          ease: "power3.out",
+          stagger: 0.1,
           scrollTrigger: {
             trigger: section,
             start: "top 80%",
@@ -101,19 +280,8 @@ function App() {
     return () => ctx.revert();
   }, []);
 
-  const handleMouseMove = (e) => {
-    const rect = mainRef.current?.getBoundingClientRect();
-    if (!rect) return;
-
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    mainRef.current.style.setProperty("--mouse-x", `${x}px`);
-    mainRef.current.style.setProperty("--mouse-y", `${y}px`);
-  };
-
-  const moveCard = (e, ref) => {
-    const card = ref.current;
+  const moveProfile = (e) => {
+    const card = profileRef.current;
     if (!card) return;
 
     const rect = card.getBoundingClientRect();
@@ -121,17 +289,16 @@ function App() {
     const y = (e.clientY - rect.top) / rect.height - 0.5;
 
     card.style.transform =
-      `perspective(900px) rotateY(${x * 18}deg) rotateX(${-y * 18}deg) translateY(-5px)`;
+      `perspective(900px) rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`;
   };
 
-  const resetCard = (ref) => {
-    if (ref.current) ref.current.style.transform = "";
+  const resetProfile = () => {
+    if (profileRef.current) profileRef.current.style.transform = "";
   };
 
   return (
-    <main ref={mainRef} onMouseMove={handleMouseMove}>
+    <main ref={mainRef}>
       <div className="mouse-glow"></div>
-      <div className="background-grid"></div>
 
       <nav className="navbar">
         <a className="logo" href="#home">VK<span>.</span></a>
@@ -164,7 +331,9 @@ function App() {
           </p>
 
           <div className="hero-actions">
-            <a className="primary-btn" href="#projects">Explore Projects ↗</a>
+            <a className="primary-btn" href="#projects">
+              Explore Projects ↗
+            </a>
             <a className="text-btn" href="#contact">Let's connect</a>
           </div>
 
@@ -175,15 +344,18 @@ function App() {
         </div>
 
         <div className="hero-visual">
+          <div className="three-stage">
+            <ThreeScene />
+          </div>
+
           <div className="orbit orbit-one"></div>
           <div className="orbit orbit-two"></div>
-          <div className="orbit orbit-three"></div>
 
           <div
             className="profile-card"
-            ref={heroRef}
-            onMouseMove={(e) => moveCard(e, heroRef)}
-            onMouseLeave={() => resetCard(heroRef)}
+            ref={profileRef}
+            onMouseMove={moveProfile}
+            onMouseLeave={resetProfile}
           >
             <div className="card-top">
               <span>PORTFOLIO / 2026</span>
@@ -204,12 +376,15 @@ function App() {
           <div className="floating-tag tag-three">{"<"} Code / {">"}</div>
         </div>
 
-        <a className="scroll-down" href="#about">SCROLL TO EXPLORE ↓</a>
+        <a className="scroll-down" href="#about">
+          SCROLL TO EXPLORE ↓
+        </a>
       </section>
 
       <section className="about section" id="about">
         <p className="eyebrow">01 / ABOUT ME</p>
         <h2>Turning ideas into<br /><span>digital experiences.</span></h2>
+
         <p className="section-text">
           I'm a BCA student and aspiring Frontend Developer passionate
           about creating responsive websites and interactive user experiences.
@@ -239,39 +414,24 @@ function App() {
         <h2>Things I've <span>built.</span></h2>
 
         <div className="project-grid">
-          {projects.map((project) => {
-            const cardRef = { current: null };
-
-            return (
-              <a
-                className="project-card"
-                href={project.link}
-                target="_blank"
-                rel="noreferrer"
-                key={project.number}
-                onMouseMove={(e) => {
-                  const card = e.currentTarget;
-                  const rect = card.getBoundingClientRect();
-                  const x = (e.clientX - rect.left) / rect.width - 0.5;
-                  const y = (e.clientY - rect.top) / rect.height - 0.5;
-                  card.style.transform =
-                    `perspective(900px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg) translateY(-7px)`;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "";
-                }}
-              >
-                <div className="project-number">
-                  {project.number} / 04 <span>↗</span>
-                </div>
-                <div className="project-art">{project.symbol}</div>
-                <span className="project-tech">{project.tech}</span>
-                <h3>{project.title}</h3>
-                <p>{project.desc}</p>
-                <span className="view-project">VIEW PROJECT ↗</span>
-              </a>
-            );
-          })}
+          {projects.map((project) => (
+            <a
+              className="project-card"
+              href={project.link}
+              target="_blank"
+              rel="noreferrer"
+              key={project.number}
+            >
+              <div className="project-number">
+                {project.number} / 04 <span>↗</span>
+              </div>
+              <div className="project-art">{project.symbol}</div>
+              <span className="project-tech">{project.tech}</span>
+              <h3>{project.title}</h3>
+              <p>{project.desc}</p>
+              <span className="view-project">VIEW PROJECT ↗</span>
+            </a>
+          ))}
         </div>
       </section>
 
