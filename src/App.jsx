@@ -1,362 +1,157 @@
-
-import React, { useState } from "react";
+import { useRef } from "react";
 import "./App.css";
 
 const projects = [
   {
-    number: "01",
-    name: "MediCart",
-    category: "E-Commerce",
-    description:
-      "A modern medicine e-commerce application built with React, featuring a clean shopping experience.",
-    tech: ["React.js", "CSS", "JavaScript"],
+    title: "MediCart",
+    desc: "Healthcare e-commerce platform",
     link: "https://medicart-web.vercel.app/",
+    number: "01",
   },
   {
-    number: "02",
-    name: "Weather App",
-    category: "Web Application",
-    description:
-      "A weather application displaying live weather information through API integration.",
-    tech: ["HTML", "CSS", "JavaScript", "Weather API"],
+    title: "Weather App",
+    desc: "Live weather using API integration",
     link: "https://vishal301206-dot.github.io/weather-app/",
+    number: "02",
   },
   {
-    number: "03",
-    name: "GitHub Explorer",
-    category: "API Project",
-    description:
-      "Explore GitHub profiles and repositories using the GitHub API.",
-    tech: ["HTML", "CSS", "JavaScript", "GitHub API"],
+    title: "GitHub Explorer",
+    desc: "Explore GitHub profiles and repositories",
     link: "https://vishal301206-dot.github.io/github-explorer/",
+    number: "03",
   },
   {
-    number: "04",
-    name: "My Social Links",
-    category: "Personal Project",
-    description:
-      "A personal social links page with QR code functionality.",
-    tech: ["HTML", "CSS", "JavaScript"],
+    title: "My Social Links",
+    desc: "All my social links in one place",
     link: "https://vishal301206-dot.github.io/my-social-links/",
+    number: "04",
   },
-];
-
-const skills = [
-  { name: "HTML5", symbol: "HTML", type: "Frontend" },
-  { name: "CSS3", symbol: "CSS", type: "Frontend" },
-  { name: "JavaScript", symbol: "JS", type: "Language" },
-  { name: "React.js", symbol: "⚛", type: "Frontend" },
-  { name: "API Integration", symbol: "API", type: "Development" },
-  { name: "Async / Await", symbol: "↗", type: "JavaScript" },
-  { name: "Git", symbol: "GIT", type: "Tools" },
-  { name: "GitHub", symbol: "GH", type: "Tools" },
-  { name: "Responsive Design", symbol: "▣", type: "Design" },
-  { name: "Vite", symbol: "V", type: "Tools" },
 ];
 
 function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const heroRef = useRef(null);
 
-  const closeMenu = () => setMenuOpen(false);
+  const moveCard = (e) => {
+    const card = heroRef.current;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`;
+  };
+
+  const resetCard = () => {
+    if (heroRef.current) heroRef.current.style.transform = "";
+  };
 
   return (
-    <main className="portfolio">
-      <div className="background-glow glow-one" />
-      <div className="background-glow glow-two" />
-      <div className="noise-overlay" />
+    <main>
+      <nav className="navbar">
+        <a className="logo" href="#home">VK<span>.</span></a>
+        <div className="navlinks">
+          <a href="#about">About</a>
+          <a href="#skills">Skills</a>
+          <a href="#projects">Projects</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <a className="nav-cta" href="mailto:vishal301206@gmail.com">Let's Talk ↗</a>
+      </nav>
 
-      {/* NAVIGATION */}
-      <header className="navbar">
-        <a className="brand" href="#home" onClick={closeMenu}>
-          VISHAL<span>.</span>
-        </a>
-
-        <button
-          className="menu-toggle"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle navigation"
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? "✕" : "☰"}
-        </button>
-
-        <nav className={`nav-links ${menuOpen ? "menu-open" : ""}`}>
-          {["Home", "About", "Skills", "Projects", "Contact"].map(
-            (item) => (
-              <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                onClick={closeMenu}
-              >
-                {item}
-              </a>
-            )
-          )}
-        </nav>
-
-        <a href="#contact" className="nav-cta">
-          Let's Talk <span>↗</span>
-        </a>
-      </header>
-
-      {/* HERO */}
-      <section className="hero section-wrap" id="home">
-        <div className="hero-content">
-          <div className="availability">
-            <span className="status-dot" />
-            AVAILABLE FOR INTERNSHIP OPPORTUNITIES
-          </div>
-
-          <p className="hero-overline">HELLO, WORLD! I'M</p>
-
-          <h1>
-            Vishal
-            <br />
-            <span>Kumar Prasad.</span>
-          </h1>
-
-          <div className="role-line">
-            <span className="role-bar" />
-            FRONTEND DEVELOPER
-          </div>
-
-          <p className="hero-description">
-            I transform creative ideas into beautiful, responsive
-            and interactive digital experiences using modern web
-            technologies.
+      <section className="hero" id="home">
+        <div className="hero-glow"></div>
+        <div className="hero-copy">
+          <p className="eyebrow">✦ AVAILABLE FOR INTERNSHIPS</p>
+          <h1>CREATIVE<br /><span>FRONTEND</span><br />DEVELOPER<span className="dot">.</span></h1>
+          <p className="intro">
+            Hi, I'm <b>Vishal Kumar Prasad</b>. I build modern,
+            interactive and beautiful web experiences.
           </p>
-
           <div className="hero-actions">
-            <a href="#projects" className="button-primary">
-              Explore My Work <span>↗</span>
-            </a>
-
-            <a href="#contact" className="button-outline">
-              Let's Connect
-            </a>
+            <a className="primary-btn" href="#projects">Explore Projects ↗</a>
+            <a className="text-btn" href="#contact">Let's connect</a>
           </div>
-
-          <div className="hero-socials">
-            <a
-              href="https://github.com/vishal301206-dot"
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub ↗
-            </a>
-            <span />
-            <a
-              href="https://www.linkedin.com/in/vishal-kumar-prasad-8b305643b/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              LinkedIn ↗
-            </a>
+          <div className="hero-meta">
+            <span>BASED IN INDIA</span><span>REACT.JS DEVELOPER</span>
           </div>
         </div>
 
-        {/* PROFILE */}
         <div className="hero-visual">
-          <div className="visual-label label-top">
-            <span>✦</span> CREATIVE DEVELOPER
-          </div>
-
-          <div className="orbit orbit-large" />
-          <div className="orbit orbit-small" />
-
-          <div className="profile-aura" />
-
-          <div className="profile-card">
-            <img
-              src="/vishal.jpg"
-              alt="Vishal Kumar Prasad"
-              className="profile-photo"
-            />
-            <div className="profile-shade" />
-            <div className="profile-caption">
-              <span>VISHAL KUMAR PRASAD</span>
-              <small>Building digital experiences.</small>
-            </div>
-          </div>
-
-          <div className="floating-badge badge-code">
-            <span>〈/〉</span>
-            <div>
-              <strong>Clean Code</strong>
-              <small>Creative solutions</small>
-            </div>
-          </div>
-
-          <div className="floating-badge badge-role">
-            <span className="status-dot" />
-            Frontend Developer
-          </div>
-
-          <div className="visual-label label-bottom">
-            <span>✦</span> ALWAYS LEARNING
-          </div>
-        </div>
-
-        <a href="#about" className="scroll-indicator">
-          <span /> SCROLL TO EXPLORE
-        </a>
-      </section>
-
-      {/* ABOUT */}
-      <section className="section-wrap content-section" id="about">
-        <div className="section-heading">
-          <span className="eyebrow">01 / ABOUT ME</span>
-          <h2>
-            A little about <span>myself.</span>
-          </h2>
-          <p>Passion, curiosity and a love for building things.</p>
-        </div>
-
-        <div className="about-layout">
-          <div className="about-main glass-panel">
-            <span className="about-icon">✦</span>
-            <h3>Creating digital experiences with passion.</h3>
-            <p>
-              Hello! I'm Vishal Kumar Prasad, a BCA student and
-              aspiring Frontend Developer passionate about creating
-              modern websites and web applications.
-            </p>
-            <p>
-              I enjoy learning new technologies, solving problems
-              and turning ideas into functional digital experiences.
-              My goal is to keep improving and build products that
-              people love to use.
-            </p>
-            <a href="#contact" className="text-link">
-              Let's build something together ↗
-            </a>
-          </div>
-
-          <div className="about-stats">
-            {[
-              ["04+", "Projects built"],
-              ["10+", "Technologies"],
-              ["100%", "Learning mindset"],
-              ["24/7", "Curiosity"],
-            ].map(([number, label]) => (
-              <div className="stat-card glass-panel" key={label}>
-                <strong>{number}</strong>
-                <span>{label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SKILLS */}
-      <section className="section-wrap content-section" id="skills">
-        <div className="section-heading">
-          <span className="eyebrow">02 / MY TOOLKIT</span>
-          <h2>
-            Technologies I <span>work with.</span>
-          </h2>
-          <p>Tools and technologies I use to bring ideas to life.</p>
-        </div>
-
-        <div className="skills-grid">
-          {skills.map((skill, index) => (
-            <article className="skill-card glass-panel" key={skill.name}>
-              <span className="skill-index">
-                0{index + 1}
-              </span>
-              <div className="skill-symbol">{skill.symbol}</div>
-              <h3>{skill.name}</h3>
-              <p>{skill.type}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* PROJECTS */}
-      <section className="section-wrap content-section" id="projects">
-        <div className="section-heading">
-          <span className="eyebrow">03 / SELECTED WORK</span>
-          <h2>
-            Things I've <span>created.</span>
-          </h2>
-          <p>A collection of projects I've built while learning.</p>
-        </div>
-
-        <div className="projects-grid">
-          {projects.map((project) => (
-            <article className="project-card glass-panel" key={project.number}>
-              <div className="project-top">
-                <span className="project-number">{project.number}</span>
-                <span className="project-category">
-                  {project.category}
-                </span>
-              </div>
-
-              <div className="project-decoration">
-                <span>✳</span>
-              </div>
-
-              <h3>{project.name}</h3>
-              <p>{project.description}</p>
-
-              <div className="tech-tags">
-                {project.tech.map((tech) => (
-                  <span key={tech}>{tech}</span>
-                ))}
-              </div>
-
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noreferrer"
-                className="project-link"
-              >
-                Explore Project <span>↗</span>
-              </a>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* CONTACT */}
-      <section className="section-wrap content-section" id="contact">
-        <div className="contact-box glass-panel">
-          <span className="eyebrow">04 / GET IN TOUCH</span>
-          <div className="contact-spark">✳</div>
-
-          <h2>
-            Have an idea?
-            <br />
-            <span>Let's make it real.</span>
-          </h2>
-
-          <p>
-            Looking for a frontend developer intern or someone
-            passionate about building for the web? I'd love to
-            connect and hear from you.
-          </p>
-
-          <a
-            href="mailto:vishal301206@gmail.com"
-            className="button-primary"
+          <div className="orbit orbit-one"></div>
+          <div className="orbit orbit-two"></div>
+          <div className="orbit orbit-three"></div>
+          <div
+            className="profile-card"
+            ref={heroRef}
+            onMouseMove={moveCard}
+            onMouseLeave={resetCard}
           >
-            Send Me an Email <span>↗</span>
-          </a>
-
-          <div className="contact-email">
-            vishal301206@gmail.com
+            <div className="card-top"><span>PORTFOLIO / 2026</span><span>✳</span></div>
+            <img src="/vishal.jpg" alt="Vishal Kumar Prasad" />
+            <div className="profile-caption">
+              <span>DESIGN • DEVELOP • CREATE</span>
+              <h2>VISHAL KUMAR</h2>
+              <p>Frontend Developer</p>
+            </div>
           </div>
+          <div className="floating-tag tag-one">✦ React.js</div>
+          <div className="floating-tag tag-two">✧ Creative Mind</div>
+          <div className="floating-tag tag-three">{"<"} Code / {">"}</div>
+        </div>
+        <a className="scroll-down" href="#about">SCROLL TO EXPLORE ↓</a>
+      </section>
+
+      <section className="about section" id="about">
+        <p className="eyebrow">01 / ABOUT ME</p>
+        <h2>Turning ideas into<br /><span>digital experiences.</span></h2>
+        <p className="section-text">
+          I'm a BCA student and aspiring Frontend Developer passionate
+          about creating responsive websites and interactive user experiences.
+          I enjoy learning new technologies and building projects that solve real problems.
+        </p>
+        <div className="stats">
+          <div><strong>04+</strong><span>PROJECTS</span></div>
+          <div><strong>10+</strong><span>TECH SKILLS</span></div>
+          <div><strong>100%</strong><span>PASSION</span></div>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="footer">
-        <a href="#home" className="brand">
-          VISHAL<span>.</span>
-        </a>
-        <p>Designed & built with passion by Vishal.</p>
-        <span>© 2026 All rights reserved.</span>
-      </footer>
+      <section className="skills section" id="skills">
+        <p className="eyebrow">02 / MY TOOLKIT</p>
+        <h2>Skills & <span>Technologies.</span></h2>
+        <div className="skill-list">
+          {["HTML5", "CSS3", "JavaScript", "React.js", "API Integration", "Async/Await", "Git", "GitHub", "Responsive Design", "Vite"].map((skill) => (
+            <span key={skill}>{skill} ↗</span>
+          ))}
+        </div>
+      </section>
+
+      <section className="projects section" id="projects">
+        <p className="eyebrow">03 / SELECTED WORK</p>
+        <h2>Things I've <span>built.</span></h2>
+        <div className="project-grid">
+          {projects.map((project) => (
+            <a className="project-card" href={project.link} target="_blank" rel="noreferrer" key={project.number}>
+              <div className="project-number">{project.number} / 04 <span>↗</span></div>
+              <div className="project-art">✳</div>
+              <h3>{project.title}</h3>
+              <p>{project.desc}</p>
+              <span className="view-project">VIEW PROJECT ↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section className="contact section" id="contact">
+        <p className="eyebrow">04 / GET IN TOUCH</p>
+        <h2>Have a project<br />in <span>mind?</span></h2>
+        <a className="contact-email" href="mailto:vishal301206@gmail.com">vishal301206@gmail.com ↗</a>
+        <div className="socials">
+          <a href="https://github.com/vishal301206-dot" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/vishal-kumar-prasad-8b305643b/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+        </div>
+      </section>
+
+      <footer>© 2026 VISHAL KUMAR PRASAD <span>CRAFTED WITH PASSION ✦</span></footer>
     </main>
   );
 }
