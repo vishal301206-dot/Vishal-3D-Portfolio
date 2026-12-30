@@ -224,3 +224,51 @@ footer{padding:28px 10%;border-top:1px solid #ffffff15;display:flex;justify-cont
     transform: none;
   }
 }
+/* CINEMATIC ANIMATED BACKGROUND */
+
+body {
+  background-color: #080510;
+  background-image:
+    radial-gradient(
+      ellipse at 15% 20%,
+      rgba(105, 45, 220, 0.19),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 85% 65%,
+      rgba(35, 75, 190, 0.16),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      rgba(125, 40, 180, 0.13),
+      transparent 50%
+    );
+  background-size: 200% 200%;
+  animation: cinematicAurora 14s ease-in-out infinite alternate;
+}
+
+@keyframes cinematicAurora {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 20% 100%;
+  }
+}
+
+/* Subtle ambient glow */
+
+::selection {
+  background: rgba(145, 85, 255, 0.45);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    animation: none;
+  }
+}
