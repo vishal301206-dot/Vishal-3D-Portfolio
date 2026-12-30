@@ -1,6 +1,11 @@
 
 import { useEffect, useState } from "react";
+import emailjs from "@emailjs/browser";
 import "./App.css";
+
+const SERVICE_ID = "service_5xaxst9";
+const TEMPLATE_ID = "template_q1szsoh";
+const PUBLIC_KEY = "PwdGEd1FKsRvujaPO";
 
 const chapters = [
   { id: "home", number: "00", label: "INTRO" },
@@ -59,12 +64,23 @@ function App() {
   const [activeChapter, setActiveChapter] = useState("home");
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+
+  const [sending, setSending] = useState(false);
+  const [formStatus, setFormStatus] = useState("");
+
   useEffect(() => {
     const handleScroll = () => {
       let current = "home";
 
       chapters.forEach((chapter) => {
         const section = document.getElementById(chapter.id);
+
         if (section && window.scrollY >= section.offsetTop - 180) {
           current = chapter.id;
         }
@@ -81,22 +97,56 @@ function App() {
 
   const handleStageMove = (event) => {
     const rect = event.currentTarget.getBoundingClientRect();
+
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
 
-    setTilt({
-      x: y * -12,
-      y: x * 14,
-    });
+    setTilt({ x: y * -12, y: x * 14 });
   };
 
-  const resetStage = () => setTilt({ x: 0, y: 0 });
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (sending) return;
+
+    setSending(true);
+    setFormStatus("");
+
+    try {
+      await emailjs.send(
+        SERVICE_ID,
+        TEMPLATE_ID,
+        {
+          name: formData.name,
+          email: formData.email,
+          title: formData.subject,
+          subject: formData.subject,
+          message: formData.message,
+          time: new Date().toLocaleString(),
+        },
+        PUBLIC_KEY
+      );
+
+      setFormStatus("success");
+
+      setFormData({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+      });
+    } catch (error) {
+      console.error("EmailJS error:", error);
+      setFormStatus("error");
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <div className="portfolio">
       <div className="background-grid" />
 
-      {/* TOP NAVIGATION */}
       <header className="topbar">
         <a href="#home" className="brand">
           <span className="brand-mark">&lt;/&gt;</span>
@@ -125,7 +175,6 @@ function App() {
         </nav>
       </header>
 
-      {/* HERO */}
       <main>
         <section className="hero" id="home">
           <div className="hero-copy">
@@ -148,27 +197,34 @@ function App() {
 
             <div className="hero-actions">
               <a href="#projects" className="primary-button">
-                VIEW MY WORK <span>↗</span>
+                VIEW MY WORK ↗
               </a>
+
               <a href="#contact" className="secondary-button">
                 CONTACT ME
+              </a>
+
+              <a
+                href="/resume.pdf"
+                download="Vishal_Kumar_Prasad_Resume.pdf"
+                className="secondary-button"
+              >
+                DOWNLOAD RESUME ↓
               </a>
             </div>
 
             <a href="#about" className="scroll-hint">
-              SCROLL TO EXPLORE <span>↓</span>
+              SCROLL TO EXPLORE ↓
             </a>
           </div>
 
-          {/* 3D PORTRAIT STAGE */}
           <div
             className="hero-stage"
             onMouseMove={handleStageMove}
-            onMouseLeave={resetStage}
+            onMouseLeave={() => setTilt({ x: 0, y: 0 })}
           >
             <div className="stage-glow" />
             <div className="stage-grid" />
-
             <div className="outer-orbit" />
             <div className="portrait-orbit" />
 
@@ -194,12 +250,14 @@ function App() {
               <div className="platform-name">VISHAL KUMAR</div>
             </div>
 
-            <div className="stage-coordinate">22°34' N — 88°22' E</div>
+            <div className="stage-coordinate">
+              22°34' N — 88°22' E
+            </div>
           </div>
 
-          {/* PROFILE INDEX */}
           <aside className="profile-index">
             <p className="eyebrow">PROFILE INDEX</p>
+
             <strong>BCA STUDENT</strong>
             <strong>FRONTEND DEVELOPER</strong>
             <strong>WEB DEVELOPMENT ENTHUSIAST</strong>
@@ -216,7 +274,6 @@ function App() {
           </aside>
         </section>
 
-        {/* CHAPTER NAVIGATION */}
         <nav className="chapter-nav">
           {chapters.map((chapter) => (
             <a
@@ -224,15 +281,14 @@ function App() {
               href={`#${chapter.id}`}
               className={activeChapter === chapter.id ? "active" : ""}
             >
-              <span>{chapter.number}</span>
-              {chapter.label}
+              <span>{chapter.number}</span> {chapter.label}
             </a>
           ))}
         </nav>
 
-        {/* ABOUT */}
         <section className="content-section about-section" id="about">
           <p className="eyebrow">CHAPTER 01 — ABOUT ME</p>
+
           <h2>
             BEHIND THE
             <br />
@@ -240,10 +296,10 @@ function App() {
           </h2>
 
           <p className="section-copy">
-            I'm Vishal Kumar, a BCA student and aspiring Frontend Developer.
-            I enjoy creating clean, responsive and user-friendly websites.
-            I work with HTML, CSS, JavaScript and React, and keep learning
-            new technologies by building practical projects.
+            I'm Vishal Kumar Prasad, a BCA student and aspiring Frontend
+            Developer. I enjoy creating clean, responsive and user-friendly
+            websites. I work with HTML, CSS, JavaScript and React, and keep
+            learning new technologies by building practical projects.
           </p>
 
           <div className="stat-row">
@@ -251,10 +307,12 @@ function App() {
               <b>10+</b>
               <span>TECHNOLOGIES</span>
             </div>
+
             <div>
-              <b>03+</b>
-              <span>FEATURED PROJECTS</span>
+              <b>05</b>
+              <span>PORTFOLIO PROJECTS</span>
             </div>
+
             <div>
               <b>100%</b>
               <span>LEARNING MODE</span>
@@ -262,9 +320,9 @@ function App() {
           </div>
         </section>
 
-        {/* SKILLS */}
         <section className="content-section skills-section" id="skills">
           <p className="eyebrow">CHAPTER 02 — MY TOOLKIT</p>
+
           <h2>
             TECHNICAL
             <br />
@@ -287,9 +345,12 @@ function App() {
           </div>
         </section>
 
-        {/* EXPERIENCE */}
-        <section className="content-section experience-section" id="experience">
+        <section
+          className="content-section experience-section"
+          id="experience"
+        >
           <p className="eyebrow">CHAPTER 03 — EXPERIENCE</p>
+
           <h2>
             WHERE I'VE
             <br />
@@ -304,7 +365,7 @@ function App() {
             </div>
 
             <div className="experience-details">
-              <h4>Customer Handling & Stock Managing</h4>
+              <h4>Customer Handling & Stock Management</h4>
               <p>Kolkata, West Bengal</p>
               <p>
                 One year of experience assisting customers, supporting product
@@ -313,11 +374,28 @@ function App() {
               </p>
             </div>
           </article>
+
+          <article className="experience-card">
+            <div>
+              <span className="experience-year">6 MONTHS</span>
+              <h3>AKSHARUM</h3>
+              <p>Web Development Intern · Work From Home</p>
+            </div>
+
+            <div className="experience-details">
+              <h4>Web Development Internship</h4>
+              <p>EdTech / School ERP</p>
+              <p>
+                Internship experience with a company developing a cloud-based
+                School ERP platform.
+              </p>
+            </div>
+          </article>
         </section>
 
-        {/* PROJECTS */}
         <section className="content-section projects-section" id="projects">
           <p className="eyebrow">CHAPTER 04 — SELECTED WORK</p>
+
           <h2>
             DIGITAL
             <br />
@@ -345,7 +423,10 @@ function App() {
 
                 <p className="project-tech">{project.tech}</p>
                 <h3>{project.name}</h3>
-                <p className="project-description">{project.description}</p>
+
+                <p className="project-description">
+                  {project.description}
+                </p>
 
                 <a
                   className="project-link"
@@ -360,9 +441,9 @@ function App() {
           </div>
         </section>
 
-        {/* INTERESTS */}
         <section className="content-section interests-section" id="interests">
           <p className="eyebrow">CHAPTER 05 — BEYOND CODE</p>
+
           <h2>
             ALWAYS
             <br />
@@ -383,9 +464,9 @@ function App() {
           </div>
         </section>
 
-        {/* CONTACT */}
         <section className="content-section contact-section" id="contact">
           <p className="eyebrow">CHAPTER 06 — LET'S CONNECT</p>
+
           <h2>
             HAVE A
             <br />
@@ -393,9 +474,88 @@ function App() {
           </h2>
 
           <p className="section-copy">
-            I'm open to learning opportunities, collaborations and
-            opportunities to work on meaningful projects. Let's connect.
+            Have an opportunity or project in mind? Send me a message directly
+            through this form.
           </p>
+
+          <form className="contact-form" onSubmit={handleSubmit}>
+            <label>
+              YOUR NAME
+              <input
+                type="text"
+                name="name"
+                placeholder="Enter your name"
+                value={formData.name}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
+                required
+              />
+            </label>
+
+            <label>
+              YOUR EMAIL
+              <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                value={formData.email}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
+                required
+              />
+            </label>
+
+            <label>
+              SUBJECT
+              <input
+                type="text"
+                name="subject"
+                placeholder="What is this regarding?"
+                value={formData.subject}
+                onChange={(e) =>
+                  setFormData({ ...formData, subject: e.target.value })
+                }
+                required
+              />
+            </label>
+
+            <label>
+              MESSAGE
+              <textarea
+                name="message"
+                rows="6"
+                placeholder="Write your message here..."
+                value={formData.message}
+                onChange={(e) =>
+                  setFormData({ ...formData, message: e.target.value })
+                }
+                required
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={sending}
+            >
+              {sending ? "SENDING..." : "SEND MESSAGE ↗"}
+            </button>
+
+            {formStatus === "success" && (
+              <p className="form-success">
+                Message sent successfully! Thank you for contacting me.
+              </p>
+            )}
+
+            {formStatus === "error" && (
+              <p className="form-error">
+                Message could not be sent. Please try again or email me
+                directly.
+              </p>
+            )}
+          </form>
 
           <a
             className="contact-email"
@@ -412,6 +572,7 @@ function App() {
             >
               GITHUB ↗
             </a>
+
             <a
               href="https://www.linkedin.com/"
               target="_blank"
@@ -420,11 +581,19 @@ function App() {
               LINKEDIN ↗
             </a>
           </div>
+
+          <a
+            href="/resume.pdf"
+            download="Vishal_Kumar_Prasad_Resume.pdf"
+            className="primary-button"
+          >
+            DOWNLOAD MY RESUME ↓
+          </a>
         </section>
       </main>
 
       <footer className="footer">
-        <span>© 2026 VISHAL KUMAR</span>
+        <span>© 2026 VISHAL KUMAR PRASAD</span>
         <span>DESIGNED & BUILT WITH PASSION</span>
         <a href="#home">BACK TO TOP ↑</a>
       </footer>
