@@ -248,44 +248,79 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (loading) return;
+  if (loading) return;
 
-    const ctx = gsap.context(() => {
-      gsap.from(".hero-copy > *", {
-        opacity: 0,
-        y: 45,
-        duration: 1,
-        stagger: 0.15,
-        ease: "power3.out",
-      });
+  const ctx = gsap.context(() => {
+    // Hero entrance
+    gsap.from(".hero-copy > *", {
+      opacity: 0,
+      y: 60,
+      duration: 1.1,
+      stagger: 0.16,
+      ease: "power4.out",
+    });
 
-      gsap.from(".profile-card", {
-        opacity: 0,
-        scale: 0.8,
-        rotateY: -20,
-        duration: 1.4,
-        ease: "power3.out",
-      });
+    gsap.from(".profile-card", {
+      opacity: 0,
+      scale: 0.75,
+      rotateY: -25,
+      duration: 1.5,
+      ease: "power3.out",
+    });
 
-      gsap.utils.toArray(".section").forEach((section) => {
-        gsap.from(section.querySelectorAll(
-          ".eyebrow, h2, .section-text, .stats, .skill-list, .project-card, .contact-email, .socials"
-        ), {
+    // Cinematic section reveal
+    gsap.utils.toArray(".section").forEach((section) => {
+      const elements = section.querySelectorAll(
+        ".eyebrow, h2, .section-text, .stats, .skill-list, .project-card, .contact-email, .socials"
+      );
+
+      gsap.fromTo(
+        elements,
+        {
           opacity: 0,
-          y: 45,
-          duration: 0.8,
-          stagger: 0.1,
+          y: 55,
+          rotateX: 5,
+        },
+        {
+          opacity: 1,
+          y: 0,
+          rotateX: 0,
+          duration: 1,
+          stagger: 0.13,
+          ease: "power3.out",
           scrollTrigger: {
             trigger: section,
-            start: "top 80%",
+            start: "top 82%",
             toggleActions: "play none none reverse",
           },
-        });
-      });
-    }, mainRef);
+        }
+      );
+    });
 
-    return () => ctx.revert();
-  }, [loading]);
+    // Project cards subtle entrance
+    gsap.utils.toArray(".project-card").forEach((card, index) => {
+      gsap.fromTo(
+        card,
+        { scale: 0.94 },
+        {
+          scale: 1,
+          duration: 0.8,
+          delay: index * 0.08,
+          ease: "back.out(1.4)",
+          scrollTrigger: {
+            trigger: card,
+            start: "top 90%",
+            toggleActions: "play none none reverse",
+          },
+        }
+      );
+    });
+
+    ScrollTrigger.refresh();
+  }, mainRef);
+
+  return () => ctx.revert();
+}, [loading]);
 
   const moveProfile = (e) => {
     const card = profileRef.current;
