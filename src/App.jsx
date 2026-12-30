@@ -1,463 +1,435 @@
-import { useRef, useEffect, useState, lazy, Suspense } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+import { useEffect, useState } from "react";
 import "./App.css";
 
-const ThreeScene = lazy(() => import("./ThreeScene"));
-
-gsap.registerPlugin(ScrollTrigger);
-
-const projects = [
-{
-title: "MediCart",
-desc: "Healthcare e-commerce platform",
-link: "https://medicart-web.vercel.app/",
-number: "01",
-tech: "REACT • WEB",
-symbol: "✚",
-},
-{
-title: "Weather App",
-desc: "Live weather using API integration",
-link: "https://vishal301206-dot.github.io/weather-app/",
-number: "02",
-tech: "JAVASCRIPT • API",
-symbol: "☼",
-},
-{
-title: "GitHub Explorer",
-desc: "Explore GitHub profiles and repositories",
-link: "https://vishal301206-dot.github.io/github-explorer/",
-number: "03",
-tech: "API • JAVASCRIPT",
-symbol: "⌘",
-},
-{
-title: "My Social Links",
-desc: "All my social links in one place",
-link: "https://vishal301206-dot.github.io/my-social-links/",
-number: "04",
-tech: "WEB DESIGN",
-symbol: "↗",
-},
+const chapters = [
+  { id: "home", number: "00", label: "INTRO" },
+  { id: "about", number: "01", label: "ABOUT" },
+  { id: "skills", number: "02", label: "SKILLS" },
+  { id: "experience", number: "03", label: "EXPERIENCE" },
+  { id: "projects", number: "04", label: "PROJECTS" },
+  { id: "interests", number: "05", label: "INTERESTS" },
+  { id: "contact", number: "06", label: "CONTACT" },
 ];
 
 const skills = [
-"HTML5",
-"CSS3",
-"JavaScript",
-"React.js",
-"API Integration",
-"Async/Await",
-"Git",
-"GitHub",
-"Responsive Design",
-"Vite",
+  "HTML5",
+  "CSS3",
+  "JavaScript",
+  "React.js",
+  "Vite",
+  "REST APIs",
+  "Git",
+  "GitHub",
+  "Responsive Design",
+  "Supabase",
+];
+
+const projects = [
+  {
+    number: "01",
+    name: "MediCart+",
+    tech: "REACT · CSS · SUPABASE · VITE",
+    description:
+      "A modern medicine e-commerce demo featuring product browsing, cart, wishlist, order tracking and an admin dashboard.",
+    link: "https://github.com/vishal301206-dot/medicart",
+    label: "VIEW SOURCE CODE ↗",
+  },
+  {
+    number: "02",
+    name: "Daily News App",
+    tech: "HTML · CSS · JAVASCRIPT · NEWS API",
+    description:
+      "A responsive news application designed to explore headlines and discover news through search.",
+    link: "https://github.com/vishal301206-dot/NEWS-APP",
+    label: "VIEW SOURCE CODE ↗",
+  },
+  {
+    number: "03",
+    name: "My Social Links",
+    tech: "HTML · CSS · JAVASCRIPT",
+    description:
+      "A personal social links page with QR code and visitor counter features.",
+    link: "https://vishal301206-dot.github.io/my-social-links/",
+    label: "LIVE PROJECT ↗",
+  },
 ];
 
 function App() {
-const mainRef = useRef(null);
-const profileRef = useRef(null);
+  const [activeChapter, setActiveChapter] = useState("home");
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
-const [loading, setLoading] = useState(true);
-const [progress, setProgress] = useState(0);
-const [cursor, setCursor] = useState({ x: -100, y: -100 });
-const [cursorActive, setCursorActive] = useState(false);
+  useEffect(() => {
+    const handleScroll = () => {
+      let current = "home";
 
-useEffect(() => {
-const start = performance.now();
-let frame;
-let timeout;
+      chapters.forEach((chapter) => {
+        const section = document.getElementById(chapter.id);
+        if (section && window.scrollY >= section.offsetTop - 180) {
+          current = chapter.id;
+        }
+      });
 
-const updateLoader = (now) => {
-  const value = Math.min(100, Math.round((now - start) / 13));
-  setProgress(value);
+      setActiveChapter(current);
+    };
 
-  if (value < 100) {
-    frame = requestAnimationFrame(updateLoader);
-  } else {
-    timeout = setTimeout(() => setLoading(false), 350);
-  }
-};
+    window.addEventListener("scroll", handleScroll);
+    handleScroll();
 
-frame = requestAnimationFrame(updateLoader);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
-return () => {
-  cancelAnimationFrame(frame);
-  clearTimeout(timeout);
-};
+  const handleStageMove = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
 
-}, []);
+    setTilt({
+      x: y * -12,
+      y: x * 14,
+    });
+  };
 
-useEffect(() => {
-const onScroll = () => {
-const max =
-document.documentElement.scrollHeight - window.innerHeight;
+  const resetStage = () => setTilt({ x: 0, y: 0 });
 
-  setProgress(max > 0 ? (window.scrollY / max) * 100 : 0);
-};
+  return (
+    <div className="portfolio">
+      <div className="background-grid" />
 
-window.addEventListener("scroll", onScroll, { passive: true });
+      {/* TOP NAVIGATION */}
+      <header className="topbar">
+        <a href="#home" className="brand">
+          <span className="brand-mark">&lt;/&gt;</span>
+          <span>Vishal Kumar</span>
+        </a>
 
-return () => window.removeEventListener("scroll", onScroll);
-
-}, []);
-
-useEffect(() => {
-const onMove = (e) =>
-setCursor({ x: e.clientX, y: e.clientY });
-
-const onOver = (e) =>
-  setCursorActive(!!e.target.closest("a, button"));
-
-window.addEventListener("mousemove", onMove);
-document.addEventListener("mouseover", onOver);
-
-return () => {
-  window.removeEventListener("mousemove", onMove);
-  document.removeEventListener("mouseover", onOver);
-};
-
-}, []);
-
-useEffect(() => {
-if (loading) return;
-
-const ctx = gsap.context(() => {
-  gsap.from(".hero-copy > *", {
-    opacity: 0,
-    y: 60,
-    duration: 1.1,
-    stagger: 0.16,
-    ease: "power4.out",
-  });
-
-  gsap.from(".profile-card", {
-    opacity: 0,
-    scale: 0.75,
-    rotateY: -25,
-    duration: 1.5,
-    ease: "power3.out",
-  });
-
-  gsap.utils.toArray(".section").forEach((section) => {
-    const elements = section.querySelectorAll(
-      ".eyebrow, h2, .section-text, .stats, .skill-list, .project-card, .contact-email, .socials"
-    );
-
-    gsap.fromTo(
-      elements,
-      {
-        opacity: 0,
-        y: 55,
-        rotateX: 5,
-      },
-      {
-        opacity: 1,
-        y: 0,
-        rotateX: 0,
-        duration: 1,
-        stagger: 0.13,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: section,
-          start: "top 82%",
-          toggleActions: "play none none reverse",
-        },
-      }
-    );
-  });
-
-  gsap.utils.toArray(".project-card").forEach((card, index) => {
-    gsap.fromTo(
-      card,
-      { scale: 0.94 },
-      {
-        scale: 1,
-        duration: 0.8,
-        delay: index * 0.08,
-        ease: "back.out(1.4)",
-        scrollTrigger: {
-          trigger: card,
-          start: "top 90%",
-          toggleActions: "play none none reverse",
-        },
-      }
-    );
-  });
-
-  ScrollTrigger.refresh();
-}, mainRef);
-
-return () => ctx.revert();
-
-}, [loading]);
-
-const moveProfile = (e) => {
-const card = profileRef.current;
-if (!card) return;
-
-const rect = card.getBoundingClientRect();
-const x = (e.clientX - rect.left) / rect.width - 0.5;
-const y = (e.clientY - rect.top) / rect.height - 0.5;
-
-card.style.transform = `perspective(900px) rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`;
-
-};
-
-const resetProfile = () => {
-if (profileRef.current) {
-profileRef.current.style.transform = "";
-}
-};
-
-return (
-<>
-{loading && (
-<div className="loader-screen">
-<div className="loader-logo">
-VK<span>.</span>
-</div>
-
-      <div className="loader-track">
-        <div style={{ width: `${progress}%` }} />
-      </div>
-
-      <div className="loader-bottom">
-        <span>CREATING EXPERIENCE</span>
-        <span>{progress}%</span>
-      </div>
-    </div>
-  )}
-
-  <div
-    className={`custom-cursor ${cursorActive ? "cursor-active" : ""}`}
-    style={{ left: cursor.x, top: cursor.y }}
-  />
-
-  <div
-    className="scroll-progress"
-    style={{ width: `${progress}%` }}
-  />
-
-  <main ref={mainRef}>
-    <div className="mouse-glow"></div>
-
-    <nav className="navbar">
-      <a className="logo" href="#home">
-        VK<span>.</span>
-      </a>
-
-      <div className="navlinks">
-        <a href="#about">About</a>
-        <a href="#skills">Skills</a>
-        <a href="#projects">Projects</a>
-        <a href="#contact">Contact</a>
-      </div>
-
-      <a className="nav-cta" href="mailto:vishal301206@gmail.com">
-        Let's Talk ↗
-      </a>
-    </nav>
-
-    <section className="hero" id="home">
-      <div className="hero-glow"></div>
-
-      <div className="hero-copy">
-        <p className="eyebrow">✦ AVAILABLE FOR INTERNSHIPS</p>
-
-        <h1>
-          CREATIVE
-          <br />
-          <span>FRONTEND</span>
-          <br />
-          DEVELOPER<span className="dot">.</span>
-        </h1>
-
-        <p className="intro">
-          Hi, I'm <b>Vishal Kumar Prasad</b>. I build modern,
-          interactive and beautiful web experiences.
-        </p>
-
-        <div className="hero-actions">
-          <a className="primary-btn" href="#projects">
-            Explore Projects ↗
-          </a>
-          <a className="text-btn" href="#contact">
-            Let's connect
-          </a>
-        </div>
-
-        <div className="hero-meta">
-          <span>BASED IN INDIA</span>
-          <span>REACT.JS DEVELOPER</span>
-        </div>
-      </div>
-
-      <div className="hero-visual">
-        <div className="three-stage">
-          <Suspense fallback={null}>
-            <ThreeScene />
-          </Suspense>
-        </div>
-
-        <div className="orbit orbit-one"></div>
-        <div className="orbit orbit-two"></div>
-
-        <div
-          className="profile-card"
-          ref={profileRef}
-          onMouseMove={moveProfile}
-          onMouseLeave={resetProfile}
-        >
-          <div className="card-top">
-            <span>PORTFOLIO / 2026</span>
-            <span>✳</span>
-          </div>
-
-          <img src="/vishal.jpg" alt="Vishal Kumar Prasad" />
-
-          <div className="profile-caption">
-            <span>DESIGN • DEVELOP • CREATE</span>
-            <h2>VISHAL KUMAR</h2>
-            <p>Frontend Developer</p>
-          </div>
-        </div>
-
-        <div className="floating-tag tag-one">✦ React.js</div>
-        <div className="floating-tag tag-two">✧ Creative Mind</div>
-        <div className="floating-tag tag-three">
-          {"<"} Code / {">"}
-        </div>
-      </div>
-
-      <a className="scroll-down" href="#about">
-        SCROLL TO EXPLORE ↓
-      </a>
-    </section>
-
-    <section className="about section" id="about">
-      <p className="eyebrow">01 / ABOUT ME</p>
-
-      <h2>
-        Turning ideas into
-        <br />
-        <span>digital experiences.</span>
-      </h2>
-
-      <p className="section-text">
-        I'm a BCA student and aspiring Frontend Developer passionate
-        about creating responsive websites and interactive user
-        experiences. I enjoy learning new technologies and building
-        projects that solve real problems.
-      </p>
-
-      <div className="stats">
-        <div>
-          <strong>04+</strong>
-          <span>PROJECTS</span>
-        </div>
-        <div>
-          <strong>10+</strong>
-          <span>TECH SKILLS</span>
-        </div>
-        <div>
-          <strong>100%</strong>
-          <span>PASSION</span>
-        </div>
-      </div>
-    </section>
-
-    <section className="skills section" id="skills">
-      <p className="eyebrow">02 / MY TOOLKIT</p>
-
-      <h2>
-        Skills & <span>Technologies.</span>
-      </h2>
-
-      <div className="skill-list">
-        {skills.map((skill) => (
-          <span key={skill}>{skill} ↗</span>
-        ))}
-      </div>
-    </section>
-
-    <section className="projects section" id="projects">
-      <p className="eyebrow">03 / SELECTED WORK</p>
-
-      <h2>
-        Things I've <span>built.</span>
-      </h2>
-
-      <div className="project-grid">
-        {projects.map((project) => (
+        <nav className="top-links">
+          <a href="mailto:vishal301206@gmail.com">Email</a>
           <a
-            className="project-card"
-            href={project.link}
+            href="https://www.linkedin.com/"
             target="_blank"
             rel="noreferrer"
-            key={project.number}
           >
-            <div className="project-number">
-              {project.number} / 04 <span>↗</span>
+            LinkedIn
+          </a>
+          <a
+            href="https://github.com/vishal301206-dot"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
+          <a href="#contact" className="contact-pill">
+            Contact <span>●</span>
+          </a>
+        </nav>
+      </header>
+
+      {/* HERO */}
+      <main>
+        <section className="hero" id="home">
+          <div className="hero-copy">
+            <p className="eyebrow">CHAPTER 00 — INTRO</p>
+
+            <h1>
+              VISHAL
+              <br />
+              KUMAR
+            </h1>
+
+            <h2>
+              BCA Student <span>·</span> Frontend Developer
+            </h2>
+
+            <p className="hero-description">
+              I build modern, responsive web experiences with a passion for
+              technology, creative interfaces and continuous learning.
+            </p>
+
+            <div className="hero-actions">
+              <a href="#projects" className="primary-button">
+                VIEW MY WORK <span>↗</span>
+              </a>
+              <a href="#contact" className="secondary-button">
+                CONTACT ME
+              </a>
             </div>
 
-            <div className="project-art">{project.symbol}</div>
+            <a href="#about" className="scroll-hint">
+              SCROLL TO EXPLORE <span>↓</span>
+            </a>
+          </div>
 
-            <span className="project-tech">{project.tech}</span>
+          {/* 3D PORTRAIT STAGE */}
+          <div
+            className="hero-stage"
+            onMouseMove={handleStageMove}
+            onMouseLeave={resetStage}
+          >
+            <div className="stage-glow" />
+            <div className="stage-grid" />
 
-            <h3>{project.title}</h3>
-            <p>{project.desc}</p>
+            <div className="outer-orbit" />
+            <div className="portrait-orbit" />
 
-            <span className="view-project">VIEW PROJECT ↗</span>
+            <div className="stage-particles">
+              {Array.from({ length: 12 }).map((_, index) => (
+                <span key={index} />
+              ))}
+            </div>
+
+            <div
+              className="portrait-3d"
+              style={{
+                transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+              }}
+            >
+              <div className="portrait-frame">
+                <img src="/vishal.jpg" alt="Vishal Kumar" />
+              </div>
+            </div>
+
+            <div className="platform">
+              <div className="platform-top" />
+              <div className="platform-name">VISHAL KUMAR</div>
+            </div>
+
+            <div className="stage-coordinate">22°34' N — 88°22' E</div>
+          </div>
+
+          {/* PROFILE INDEX */}
+          <aside className="profile-index">
+            <p className="eyebrow">PROFILE INDEX</p>
+            <strong>BCA STUDENT</strong>
+            <strong>FRONTEND DEVELOPER</strong>
+            <strong>WEB DEVELOPMENT ENTHUSIAST</strong>
+            <strong>TECH LOVER</strong>
+            <strong>OPEN TO OPPORTUNITIES</strong>
+
+            <div className="profile-rule" />
+
+            <p className="education">
+              <span>⌂</span> BCA Student
+              <br />
+              <small>Building skills through projects</small>
+            </p>
+          </aside>
+        </section>
+
+        {/* CHAPTER NAVIGATION */}
+        <nav className="chapter-nav">
+          {chapters.map((chapter) => (
+            <a
+              key={chapter.id}
+              href={`#${chapter.id}`}
+              className={activeChapter === chapter.id ? "active" : ""}
+            >
+              <span>{chapter.number}</span>
+              {chapter.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* ABOUT */}
+        <section className="content-section about-section" id="about">
+          <p className="eyebrow">CHAPTER 01 — ABOUT ME</p>
+          <h2>
+            BEHIND THE
+            <br />
+            <em>INTERFACE.</em>
+          </h2>
+
+          <p className="section-copy">
+            I'm Vishal Kumar, a BCA student and aspiring Frontend Developer.
+            I enjoy creating clean, responsive and user-friendly websites.
+            I work with HTML, CSS, JavaScript and React, and keep learning
+            new technologies by building practical projects.
+          </p>
+
+          <div className="stat-row">
+            <div>
+              <b>10+</b>
+              <span>TECHNOLOGIES</span>
+            </div>
+            <div>
+              <b>03+</b>
+              <span>FEATURED PROJECTS</span>
+            </div>
+            <div>
+              <b>100%</b>
+              <span>LEARNING MODE</span>
+            </div>
+          </div>
+        </section>
+
+        {/* SKILLS */}
+        <section className="content-section skills-section" id="skills">
+          <p className="eyebrow">CHAPTER 02 — MY TOOLKIT</p>
+          <h2>
+            TECHNICAL
+            <br />
+            <em>SKILLS.</em>
+          </h2>
+
+          <p className="section-copy">
+            Technologies and tools I use to build responsive and interactive
+            web experiences.
+          </p>
+
+          <div className="skill-list">
+            {skills.map((skill, index) => (
+              <div className="skill-item" key={skill}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                {skill}
+                <span className="skill-arrow">↗</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* EXPERIENCE */}
+        <section className="content-section experience-section" id="experience">
+          <p className="eyebrow">CHAPTER 03 — EXPERIENCE</p>
+          <h2>
+            WHERE I'VE
+            <br />
+            <em>WORKED.</em>
+          </h2>
+
+          <article className="experience-card">
+            <div>
+              <span className="experience-year">2025 — 2026</span>
+              <h3>ESTREE</h3>
+              <p>Designer Clothing Store</p>
+            </div>
+
+            <div className="experience-details">
+              <h4>Customer Handling & Stock Managing</h4>
+              <p>Kolkata, West Bengal</p>
+              <p>
+                One year of experience assisting customers, supporting product
+                selection, managing stock and helping with day-to-day store
+                operations.
+              </p>
+            </div>
+          </article>
+        </section>
+
+        {/* PROJECTS */}
+        <section className="content-section projects-section" id="projects">
+          <p className="eyebrow">CHAPTER 04 — SELECTED WORK</p>
+          <h2>
+            DIGITAL
+            <br />
+            <em>PROJECTS.</em>
+          </h2>
+
+          <p className="section-copy">
+            A selection of projects built while exploring frontend development
+            and practical web technologies.
+          </p>
+
+          <div className="project-grid">
+            {projects.map((project) => (
+              <article className="project-card" key={project.number}>
+                <div className="project-meta">
+                  <b>{project.number}</b>
+                  <span>FEATURED PROJECT</span>
+                </div>
+
+                <div className="project-visual">
+                  <span>{project.number}</span>
+                  <div className="project-orbit" />
+                  <div className="project-cross">✳</div>
+                </div>
+
+                <p className="project-tech">{project.tech}</p>
+                <h3>{project.name}</h3>
+                <p className="project-description">{project.description}</p>
+
+                <a
+                  className="project-link"
+                  href={project.link}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {project.label}
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* INTERESTS */}
+        <section className="content-section interests-section" id="interests">
+          <p className="eyebrow">CHAPTER 05 — BEYOND CODE</p>
+          <h2>
+            ALWAYS
+            <br />
+            <em>EXPLORING.</em>
+          </h2>
+
+          <p className="section-copy">
+            Interested in frontend development, creative UI design, emerging
+            technologies, problem solving and learning through real-world
+            projects.
+          </p>
+
+          <div className="interest-list">
+            <span>01 / WEB DEVELOPMENT</span>
+            <span>02 / CREATIVE DESIGN</span>
+            <span>03 / NEW TECHNOLOGIES</span>
+            <span>04 / CONTINUOUS LEARNING</span>
+          </div>
+        </section>
+
+        {/* CONTACT */}
+        <section className="content-section contact-section" id="contact">
+          <p className="eyebrow">CHAPTER 06 — LET'S CONNECT</p>
+          <h2>
+            HAVE A
+            <br />
+            <em>PROJECT?</em>
+          </h2>
+
+          <p className="section-copy">
+            I'm open to learning opportunities, collaborations and
+            opportunities to work on meaningful projects. Let's connect.
+          </p>
+
+          <a
+            className="contact-email"
+            href="mailto:vishal301206@gmail.com"
+          >
+            vishal301206@gmail.com ↗
           </a>
-        ))}
-      </div>
-    </section>
 
-    <section className="contact section" id="contact">
-      <p className="eyebrow">04 / GET IN TOUCH</p>
+          <div className="social-row">
+            <a
+              href="https://github.com/vishal301206-dot"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GITHUB ↗
+            </a>
+            <a
+              href="https://www.linkedin.com/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              LINKEDIN ↗
+            </a>
+          </div>
+        </section>
+      </main>
 
-      <h2>
-        Have a project
-        <br />
-        in <span>mind?</span>
-      </h2>
-
-      <a
-        className="contact-email"
-        href="mailto:vishal301206@gmail.com"
-      >
-        vishal301206@gmail.com ↗
-      </a>
-
-      <div className="socials">
-        <a
-          href="https://github.com/vishal301206-dot"
-          target="_blank"
-          rel="noreferrer"
-        >
-          GitHub ↗
-        </a>
-
-        <a
-          href="https://www.linkedin.com/in/vishal-kumar-prasad-8b305643b/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          LinkedIn ↗
-        </a>
-      </div>
-    </section>
-
-    <footer>
-      © 2026 VISHAL KUMAR PRASAD
-      <span>CRAFTED WITH PASSION ✦</span>
-    </footer>
-  </main>
-</>
-
-);
+      <footer className="footer">
+        <span>© 2026 VISHAL KUMAR</span>
+        <span>DESIGNED & BUILT WITH PASSION</span>
+        <a href="#home">BACK TO TOP ↑</a>
+      </footer>
+    </div>
+  );
 }
 
 export default App;
