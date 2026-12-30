@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import emailjs from "@emailjs/browser";
 import "./App.css";
 
-const SERVICE_ID = "service_5xaxst9";
+const SERVICE_ID = "service_7ceso9q";
 const TEMPLATE_ID = "template_q1szsoh";
 const PUBLIC_KEY = "PwdGEd1FKsRvujaPO";
 
