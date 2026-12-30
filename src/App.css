@@ -335,3 +335,108 @@ body {
     transform: none;
   }
 }
+/* PREMIUM MOBILE RESPONSIVE UPGRADE */
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 18px 5%;
+  }
+
+  .navlinks {
+    gap: 12px;
+  }
+
+  .navlinks a {
+    font-size: 11px;
+  }
+
+  .nav-cta {
+    display: none;
+  }
+
+  .hero {
+    min-height: auto;
+    padding: 120px 6% 80px;
+    flex-direction: column;
+    gap: 55px;
+  }
+
+  .hero-copy {
+    width: 100%;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(42px, 11vw, 75px);
+    line-height: 1.05;
+  }
+
+  .hero-visual {
+    width: 100%;
+    min-height: 420px;
+  }
+
+  .profile-card {
+    max-width: 290px;
+    margin: auto;
+  }
+
+  .three-stage {
+    opacity: 0.7;
+  }
+
+  .section {
+    padding: 85px 6%;
+  }
+
+  .section h2 {
+    font-size: clamp(34px, 8vw, 55px);
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .project-card {
+    min-height: 280px;
+  }
+
+  .skill-list {
+    gap: 12px;
+  }
+
+  .contact-email {
+    font-size: clamp(17px, 4vw, 25px);
+    word-break: break-word;
+  }
+
+  footer {
+    padding: 25px 6%;
+    gap: 12px;
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .navlinks {
+    gap: 9px;
+  }
+
+  .navlinks a {
+    font-size: 10px;
+  }
+
+  .hero-visual {
+    min-height: 350px;
+  }
+
+  .floating-tag {
+    font-size: 10px;
+  }
+
+  .hero-meta {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
