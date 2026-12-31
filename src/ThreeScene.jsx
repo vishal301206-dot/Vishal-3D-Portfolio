@@ -1,316 +1,293 @@
+
 import { useRef, useEffect } from "react";
 import * as THREE from "three";
 
 export default function ThreeScene() {
-const canvasRef = useRef(null);
+  const canvasRef = useRef(null);
 
-useEffect(() => {
-const canvas = canvasRef.current;
-if (!canvas) return;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-let renderer;
-let frameId;
-let portraitPoints;
-let portraitGeometry;
-let portraitMaterial;
+    let renderer;
 
-const scene = new THREE.Scene();
-
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-camera.position.set(0, 0, 8);
-
-try {
-  renderer = new THREE.WebGLRenderer({
-    canvas,
-    alpha: true,
-    antialias: true,
-    powerPreference: "high-performance",
-  });
-} catch (error) {
-  console.error("WebGL unavailable:", error);
-  return;
-}
-
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-renderer.setClearColor(0x000000, 0);
-
-const sceneGroup = new THREE.Group();
-scene.add(sceneGroup);
-
-// Lighting
-scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-
-const orangeLight = new THREE.PointLight(0xff8733, 30);
-orangeLight.position.set(3, 3, 5);
-scene.add(orangeLight);
-
-const whiteLight = new THREE.PointLight(0xffffff, 15);
-whiteLight.position.set(-3, 1, 4);
-scene.add(whiteLight);
-
-// Circular exhibition platform
-const platform = new THREE.Mesh(
-  new THREE.CylinderGeometry(2.15, 2.3, 0.18, 96),
-  new THREE.MeshStandardMaterial({
-    color: 0x242424,
-    metalness: 0.85,
-    roughness: 0.3,
-  })
-);
-
-platform.position.y = -2.05;
-sceneGroup.add(platform);
-
-const platformRing = new THREE.Mesh(
-  new THREE.TorusGeometry(2.17, 0.025, 8, 120),
-  new THREE.MeshBasicMaterial({ color: 0xff923d })
-);
-
-platformRing.rotation.x = Math.PI / 2;
-platformRing.position.y = -1.94;
-sceneGroup.add(platformRing);
-
-// Rotating portrait rings
-const rings = [];
-
-for (let i = 0; i < 3; i++) {
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(1.9 + i * 0.22, 0.009, 8, 140),
-    new THREE.MeshBasicMaterial({
-      color: i === 1 ? 0xff963f : 0x777777,
-      transparent: true,
-      opacity: 0.7,
-    })
-  );
-
-  ring.rotation.x = Math.PI / 2 + i * 0.45;
-  ring.rotation.y = i * 0.5;
-  sceneGroup.add(ring);
-  rings.push(ring);
-}
-
-// Particle portrait generated from vishal.jpg
-const loadPortrait = () => {
-  const image = new Image();
-  image.src = "/vishal.jpg";
-
-  image.onload = () => {
-    const sampleWidth = 100;
-    const sampleHeight = Math.round(
-      sampleWidth * (image.height / image.width)
-    );
-
-    const offscreen = document.createElement("canvas");
-    offscreen.width = sampleWidth;
-    offscreen.height = sampleHeight;
-
-    const context = offscreen.getContext("2d", {
-      willReadFrequently: true,
-    });
-
-    if (!context) return;
-
-    context.drawImage(image, 0, 0, sampleWidth, sampleHeight);
-
-    const pixels = context.getImageData(
-      0,
-      0,
-      sampleWidth,
-      sampleHeight
-    ).data;
-
-    const positions = [];
-    const colors = [];
-
-    for (let y = 0; y < sampleHeight; y += 1) {
-      for (let x = 0; x < sampleWidth; x += 1) {
-        const index = (y * sampleWidth + x) * 4;
-
-        const r = pixels[index];
-        const g = pixels[index + 1];
-        const b = pixels[index + 2];
-        const alpha = pixels[index + 3];
-
-        if (alpha < 100) continue;
-
-        const brightness = (r + g + b) / 3;
-
-        if (brightness < 18) continue;
-
-        const px = (x / sampleWidth - 0.5) * 3.2;
-        const py = (0.5 - y / sampleHeight) * 4.1;
-        const pz = (brightness / 255) * 0.16 +
-          (Math.random() - 0.5) * 0.08;
-
-        positions.push(px, py, pz);
-
-        const shade = 0.45 + (brightness / 255) * 0.55;
-        colors.push(
-          shade,
-          shade * 0.82,
-          shade * 0.65
-        );
-      }
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance",
+      });
+    } catch (error) {
+      console.error("WebGL unavailable:", error);
+      return;
     }
 
-    portraitGeometry = new THREE.BufferGeometry();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setClearColor(0x000000, 0);
 
-    portraitGeometry.setAttribute(
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    camera.position.set(0, 0, 9);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+
+    const orangeLight = new THREE.PointLight(0xff782b, 35);
+    orangeLight.position.set(3, 3, 4);
+    scene.add(orangeLight);
+
+    const whiteLight = new THREE.PointLight(0xffffff, 18);
+    whiteLight.position.set(-3, 1, 4);
+    scene.add(whiteLight);
+
+    // Soft halo behind the portrait
+    const halo = new THREE.Mesh(
+      new THREE.CircleGeometry(1.95, 96),
+      new THREE.MeshBasicMaterial({
+        color: 0xff792f,
+        transparent: true,
+        opacity: 0.055,
+        side: THREE.DoubleSide,
+      })
+    );
+    halo.position.z = -0.8;
+    group.add(halo);
+
+    // Vertical orbital rings
+    const rings = [];
+
+    for (let i = 0; i < 4; i++) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(
+          1.95 + i * 0.16,
+          i === 1 ? 0.014 : 0.008,
+          8,
+          160
+        ),
+        new THREE.MeshBasicMaterial({
+          color: i % 2 === 0 ? 0xff8738 : 0xb8a18e,
+          transparent: true,
+          opacity: i === 1 ? 0.85 : 0.48,
+        })
+      );
+
+      ring.rotation.set(
+        0.2 + i * 0.38,
+        0.3 + i * 0.27,
+        i * 0.55
+      );
+
+      group.add(ring);
+      rings.push(ring);
+    }
+
+    // Small glowing orbit points
+    const orbitDots = [];
+
+    for (let i = 0; i < 8; i++) {
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.035, 12, 12),
+        new THREE.MeshBasicMaterial({
+          color: i % 2 ? 0xffa45f : 0xffffff,
+        })
+      );
+
+      group.add(dot);
+      orbitDots.push(dot);
+    }
+
+    // Circular exhibition platform
+    const platform = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.75, 1.9, 0.13, 96),
+      new THREE.MeshStandardMaterial({
+        color: 0x252525,
+        metalness: 0.8,
+        roughness: 0.32,
+      })
+    );
+
+    platform.position.set(0, -2.15, 0);
+    group.add(platform);
+
+    // Platform orange edge
+    const platformRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.77, 0.025, 8, 120),
+      new THREE.MeshBasicMaterial({ color: 0xff8738 })
+    );
+
+    platformRing.rotation.x = Math.PI / 2;
+    platformRing.position.set(0, -2.075, 0);
+    group.add(platformRing);
+
+    // Inner platform glow
+    const innerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.52, 0.008, 8, 120),
+      new THREE.MeshBasicMaterial({
+        color: 0xffa05b,
+        transparent: true,
+        opacity: 0.4,
+      })
+    );
+
+    innerRing.rotation.x = Math.PI / 2;
+    innerRing.position.set(0, -2.065, 0);
+    group.add(innerRing);
+
+    // Floating ambient particles
+    const particleCount = 260;
+    const positions = new Float32Array(particleCount * 3);
+    const particleSpeeds = [];
+
+    for (let i = 0; i < particleCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 7;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 6;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 2;
+
+      particleSpeeds.push(0.15 + Math.random() * 0.35);
+    }
+
+    const particleGeometry = new THREE.BufferGeometry();
+    particleGeometry.setAttribute(
       "position",
-      new THREE.Float32BufferAttribute(positions, 3)
+      new THREE.BufferAttribute(positions, 3)
     );
 
-    portraitGeometry.setAttribute(
-      "color",
-      new THREE.Float32BufferAttribute(colors, 3)
-    );
-
-    portraitMaterial = new THREE.PointsMaterial({
-      size: 0.035,
-      vertexColors: true,
+    const particleMaterial = new THREE.PointsMaterial({
+      color: 0xffa15b,
+      size: 0.018,
       transparent: true,
-      opacity: 0.95,
+      opacity: 0.65,
       sizeAttenuation: true,
     });
 
-    portraitPoints = new THREE.Points(
-      portraitGeometry,
-      portraitMaterial
+    const particles = new THREE.Points(
+      particleGeometry,
+      particleMaterial
     );
 
-    portraitPoints.position.y = 0.05;
-    sceneGroup.add(portraitPoints);
-  };
+    scene.add(particles);
 
-  image.onerror = () => {
-    console.error("Could not load /vishal.jpg");
-  };
-};
+    // Subtle floor grid
+    const grid = new THREE.GridHelper(14, 28, 0x70442a, 0x292421);
+    grid.position.y = -2.27;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.2;
+    scene.add(grid);
 
-loadPortrait();
+    // Mouse interaction
+    let mouseX = 0;
+    let mouseY = 0;
 
-// Ambient floating particles
-const particleCount = 500;
-const particlePositions = new Float32Array(particleCount * 3);
+    const onPointerMove = (event) => {
+      const rect = canvas.getBoundingClientRect();
 
-for (let i = 0; i < particleCount; i++) {
-  particlePositions[i * 3] = (Math.random() - 0.5) * 9;
-  particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 7;
-  particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 4;
-}
+      if (!rect.width || !rect.height) return;
 
-const particleGeometry = new THREE.BufferGeometry();
-particleGeometry.setAttribute(
-  "position",
-  new THREE.BufferAttribute(particlePositions, 3)
-);
+      mouseX = ((event.clientX - rect.left) / rect.width - 0.5) * 0.22;
+      mouseY = ((event.clientY - rect.top) / rect.height - 0.5) * 0.18;
+    };
 
-const particleMaterial = new THREE.PointsMaterial({
-  color: 0xffa15b,
-  size: 0.018,
-  transparent: true,
-  opacity: 0.65,
-});
+    const resize = () => {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
 
-const ambientParticles = new THREE.Points(
-  particleGeometry,
-  particleMaterial
-);
+      if (!width || !height) return;
 
-scene.add(ambientParticles);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+    };
 
-// Floor grid
-const grid = new THREE.GridHelper(18, 35, 0x66442d, 0x343434);
-grid.position.y = -2.2;
-grid.material.transparent = true;
-grid.material.opacity = 0.35;
-scene.add(grid);
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
 
-let mouseX = 0;
-let mouseY = 0;
+    window.addEventListener("resize", resize);
+    canvas.addEventListener("pointermove", onPointerMove);
 
-const onPointerMove = (event) => {
-  const rect = canvas.getBoundingClientRect();
+    resize();
 
-  mouseX = ((event.clientX - rect.left) / rect.width - 0.5) * 0.3;
-  mouseY = ((event.clientY - rect.top) / rect.height - 0.5) * 0.3;
-};
+    const clock = new THREE.Clock();
 
-const resize = () => {
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
+    let frameId;
 
-  if (!width || !height) return;
+    const animate = () => {
+      frameId = requestAnimationFrame(animate);
 
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
-  renderer.setSize(width, height, false);
-};
+      const time = clock.getElapsedTime();
 
-const resizeObserver = new ResizeObserver(resize);
-resizeObserver.observe(canvas);
+      // Smooth 3D movement
+      group.rotation.y += (mouseX - group.rotation.y) * 0.025;
+      group.rotation.x += (-mouseY - group.rotation.x) * 0.025;
 
-canvas.addEventListener("pointermove", onPointerMove);
-resize();
+      // Floating movement
+      group.position.y = Math.sin(time * 0.7) * 0.045;
 
-const clock = new THREE.Clock();
+      // Ring animation
+      rings.forEach((ring, index) => {
+        ring.rotation.z += 0.0015 * (index % 2 === 0 ? 1 : -1);
+        ring.rotation.y += 0.001 * (index + 1);
+      });
 
-const animate = () => {
-  frameId = requestAnimationFrame(animate);
+      // Orbiting glowing dots
+      orbitDots.forEach((dot, index) => {
+        const angle = time * 0.45 + (index / orbitDots.length) * Math.PI * 2;
+        const radius = 2.05 + (index % 3) * 0.14;
 
-  const elapsed = clock.getElapsedTime();
+        dot.position.set(
+          Math.cos(angle) * radius,
+          Math.sin(angle * 1.15) * 1.55,
+          Math.sin(angle) * 0.65
+        );
+      });
 
-  sceneGroup.rotation.y +=
-    (mouseX - sceneGroup.rotation.y) * 0.025;
+      particles.rotation.y = time * 0.012;
 
-  sceneGroup.rotation.x +=
-    (-mouseY - sceneGroup.rotation.x) * 0.025;
+      const particlePositions =
+        particleGeometry.attributes.position.array;
 
-  rings.forEach((ring, index) => {
-    ring.rotation.z = elapsed * (0.08 + index * 0.035);
-  });
+      for (let i = 0; i < particleCount; i++) {
+        particlePositions[i * 3 + 1] +=
+          particleSpeeds[i] * 0.0008;
 
-  if (portraitPoints) {
-    portraitPoints.rotation.y = Math.sin(elapsed * 0.4) * 0.035;
-  }
+        if (particlePositions[i * 3 + 1] > 3.2) {
+          particlePositions[i * 3 + 1] = -3.2;
+        }
+      }
 
-  ambientParticles.rotation.y = elapsed * 0.012;
+      particleGeometry.attributes.position.needsUpdate = true;
 
-  renderer.render(scene, camera);
-};
+      renderer.render(scene, camera);
+    };
 
-animate();
+    animate();
 
-return () => {
-  cancelAnimationFrame(frameId);
-  resizeObserver.disconnect();
+    return () => {
+      cancelAnimationFrame(frameId);
 
-  canvas.removeEventListener("pointermove", onPointerMove);
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", resize);
+      canvas.removeEventListener("pointermove", onPointerMove);
 
-  portraitGeometry?.dispose();
-  portraitMaterial?.dispose();
+      scene.traverse((object) => {
+        if (object.geometry) object.geometry.dispose();
 
-  platform.geometry.dispose();
-  platform.material.dispose();
+        if (object.material) {
+          if (Array.isArray(object.material)) {
+            object.material.forEach((material) => material.dispose());
+          } else {
+            object.material.dispose();
+          }
+        }
+      });
 
-  platformRing.geometry.dispose();
-  platformRing.material.dispose();
+      renderer.dispose();
+    };
+  }, []);
 
-  rings.forEach((ring) => {
-    ring.geometry.dispose();
-    ring.material.dispose();
-  });
-
-  particleGeometry.dispose();
-  particleMaterial.dispose();
-
-  grid.geometry.dispose();
-  grid.material.dispose();
-
-  renderer.dispose();
-};
-
-}, []);
-
-return <canvas ref={canvasRef} className="three-canvas" />;
+  return <canvas ref={canvasRef} className="three-canvas" />;
 }
