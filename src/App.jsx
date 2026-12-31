@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import emailjs from "@emailjs/browser";
 import ThreeScene from "./ThreeScene";
@@ -18,8 +19,16 @@ const chapters = [
 ];
 
 const skills = [
-  "HTML5", "CSS3", "JavaScript", "React.js", "Vite",
-  "REST APIs", "Git", "GitHub", "Responsive Design", "Supabase",
+  "HTML5",
+  "CSS3",
+  "JavaScript",
+  "React.js",
+  "Vite",
+  "REST APIs",
+  "Git",
+  "GitHub",
+  "Responsive Design",
+  "Supabase",
 ];
 
 const projects = [
@@ -53,7 +62,8 @@ const projects = [
 ];
 
 const github = "https://github.com/vishal301206-dot";
-const linkedin = "https://www.linkedin.com/in/vishal-kumar-prasad-8b305643b/";
+const linkedin =
+  "https://www.linkedin.com/in/vishal-kumar-prasad-8b305643b/";
 
 function App() {
   const [activeChapter, setActiveChapter] = useState("home");
@@ -63,16 +73,22 @@ function App() {
     subject: "",
     message: "",
   });
+
   const [sending, setSending] = useState(false);
   const [formStatus, setFormStatus] = useState("");
 
+  // Detect the currently visible chapter
   useEffect(() => {
     const handleScroll = () => {
       let current = "home";
 
       chapters.forEach((chapter) => {
         const section = document.getElementById(chapter.id);
-        if (section && window.scrollY >= section.offsetTop - 180) {
+
+        if (
+          section &&
+          window.scrollY >= section.offsetTop - window.innerHeight * 0.38
+        ) {
           current = chapter.id;
         }
       });
@@ -80,14 +96,30 @@ function App() {
       setActiveChapter(current);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Navigate to a chapter with a smooth cinematic scroll
+  const openChapter = (id) => {
+    setActiveChapter(id);
+
+    const section = document.getElementById(id);
+
+    if (section) {
+      section.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  };
+
+  // Contact form
   const handleSubmit = async (event) => {
     event.preventDefault();
+
     if (sending) return;
 
     setSending(true);
@@ -109,7 +141,12 @@ function App() {
       );
 
       setFormStatus("success");
-      setFormData({ name: "", email: "", subject: "", message: "" });
+      setFormData({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+      });
     } catch (error) {
       console.error("EmailJS error:", error);
       setFormStatus("error");
@@ -118,27 +155,52 @@ function App() {
     }
   };
 
+  const chapterClass = (id, extraClass) =>
+    `content-section ${extraClass} chapter-panel ${
+      activeChapter === id ? "chapter-active" : ""
+    }`;
+
   return (
     <div className="portfolio">
       <div className="background-grid" />
 
+      {/* HEADER */}
       <header className="topbar">
-        <a href="#home" className="brand">
+        <a
+          href="#home"
+          className="brand"
+          onClick={(e) => {
+            e.preventDefault();
+            openChapter("home");
+          }}
+        >
           <span className="brand-mark">&lt;/&gt;</span>
           <span>Vishal Kumar</span>
         </a>
 
         <nav className="top-links">
           <a href="mailto:vishal301206@gmail.com">Email</a>
-          <a href={linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-          <a href={github} target="_blank" rel="noreferrer">GitHub</a>
-          <a href="#contact" className="contact-pill">
+          <a href={linkedin} target="_blank" rel="noreferrer">
+            LinkedIn
+          </a>
+          <a href={github} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <a
+            href="#contact"
+            className="contact-pill"
+            onClick={(e) => {
+              e.preventDefault();
+              openChapter("contact");
+            }}
+          >
             Contact <span>●</span>
           </a>
         </nav>
       </header>
 
       <main>
+        {/* HOME / HERO */}
         <section className="hero" id="home">
           <div className="hero-copy">
             <p className="eyebrow">CHAPTER 00 — INTRO</p>
@@ -159,12 +221,28 @@ function App() {
             </p>
 
             <div className="hero-actions">
-              <a href="#projects" className="primary-button">
+              <a
+                href="#projects"
+                className="primary-button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openChapter("projects");
+                }}
+              >
                 VIEW MY WORK ↗
               </a>
-              <a href="#contact" className="secondary-button">
+
+              <a
+                href="#contact"
+                className="secondary-button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openChapter("contact");
+                }}
+              >
                 CONTACT ME
               </a>
+
               <a
                 href="/resume.pdf"
                 download="Vishal_Kumar_Prasad_Resume.pdf"
@@ -174,7 +252,14 @@ function App() {
               </a>
             </div>
 
-            <a href="#about" className="scroll-hint">
+            <a
+              href="#about"
+              className="scroll-hint"
+              onClick={(e) => {
+                e.preventDefault();
+                openChapter("about");
+              }}
+            >
               SCROLL TO EXPLORE ↓
             </a>
           </div>
@@ -183,6 +268,7 @@ function App() {
             <div className="stage-glow" />
             <div className="stage-grid" />
             <div className="stage-label">3D INTERACTIVE EXPERIENCE</div>
+
             <ThreeScene />
 
             <div className="hero-portrait">
@@ -200,7 +286,9 @@ function App() {
             <strong>WEB DEVELOPMENT ENTHUSIAST</strong>
             <strong>TECH LOVER</strong>
             <strong>OPEN TO OPPORTUNITIES</strong>
+
             <div className="profile-rule" />
+
             <p className="education">
               <span>⌂</span> BCA Student
               <br />
@@ -209,12 +297,17 @@ function App() {
           </aside>
         </section>
 
+        {/* CHAPTER NAVIGATION */}
         <nav className="chapter-nav">
           {chapters.map((chapter) => (
             <a
               key={chapter.id}
               href={`#${chapter.id}`}
               className={activeChapter === chapter.id ? "active" : ""}
+              onClick={(e) => {
+                e.preventDefault();
+                openChapter(chapter.id);
+              }}
             >
               <span>{chapter.number}</span>
               {chapter.label}
@@ -222,13 +315,19 @@ function App() {
           ))}
         </nav>
 
-        <section className="content-section about-section" id="about">
+        {/* ABOUT */}
+        <section
+          className={chapterClass("about", "about-section")}
+          id="about"
+        >
           <p className="eyebrow">CHAPTER 01 — ABOUT ME</p>
+
           <h2>
             BEHIND THE
             <br />
             <em>INTERFACE.</em>
           </h2>
+
           <p className="section-copy">
             I'm Vishal Kumar Prasad, a BCA student and aspiring Frontend
             Developer. I enjoy creating clean, responsive and user-friendly
@@ -237,19 +336,34 @@ function App() {
           </p>
 
           <div className="stat-row">
-            <div><b>10+</b><span>TECHNOLOGIES</span></div>
-            <div><b>03</b><span>FEATURED PROJECTS</span></div>
-            <div><b>100%</b><span>LEARNING MODE</span></div>
+            <div>
+              <b>10+</b>
+              <span>TECHNOLOGIES</span>
+            </div>
+            <div>
+              <b>03</b>
+              <span>FEATURED PROJECTS</span>
+            </div>
+            <div>
+              <b>100%</b>
+              <span>LEARNING MODE</span>
+            </div>
           </div>
         </section>
 
-        <section className="content-section skills-section" id="skills">
+        {/* SKILLS */}
+        <section
+          className={chapterClass("skills", "skills-section")}
+          id="skills"
+        >
           <p className="eyebrow">CHAPTER 02 — MY TOOLKIT</p>
+
           <h2>
             TECHNICAL
             <br />
             <em>SKILLS.</em>
           </h2>
+
           <p className="section-copy">
             Technologies and tools I use to build responsive and interactive
             web experiences.
@@ -257,7 +371,11 @@ function App() {
 
           <div className="skill-list">
             {skills.map((skill, index) => (
-              <div className="skill-item" key={skill}>
+              <div
+                className="skill-item"
+                key={skill}
+                style={{ "--item-index": index }}
+              >
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 {skill}
                 <span className="skill-arrow">↗</span>
@@ -266,8 +384,13 @@ function App() {
           </div>
         </section>
 
-        <section className="content-section experience-section" id="experience">
+        {/* EXPERIENCE */}
+        <section
+          className={chapterClass("experience", "experience-section")}
+          id="experience"
+        >
           <p className="eyebrow">CHAPTER 03 — EXPERIENCE</p>
+
           <h2>
             WHERE I'VE
             <br />
@@ -280,6 +403,7 @@ function App() {
               <h3>ESTREE</h3>
               <p>Designer Clothing Store</p>
             </div>
+
             <div className="experience-details">
               <h4>Customer Handling & Stock Management</h4>
               <p>Kolkata, West Bengal</p>
@@ -297,6 +421,7 @@ function App() {
               <h3>AKSHARUM</h3>
               <p>Web Development Intern · Work From Home</p>
             </div>
+
             <div className="experience-details">
               <h4>Web Development Internship</h4>
               <p>EdTech / School ERP</p>
@@ -308,13 +433,19 @@ function App() {
           </article>
         </section>
 
-        <section className="content-section projects-section" id="projects">
+        {/* PROJECTS */}
+        <section
+          className={chapterClass("projects", "projects-section")}
+          id="projects"
+        >
           <p className="eyebrow">CHAPTER 04 — SELECTED WORK</p>
+
           <h2>
             DIGITAL
             <br />
             <em>PROJECTS.</em>
           </h2>
+
           <p className="section-copy">
             A selection of projects built while exploring frontend development
             and practical web technologies.
@@ -327,14 +458,19 @@ function App() {
                   <b>{project.number}</b>
                   <span>FEATURED PROJECT</span>
                 </div>
+
                 <div className="project-visual">
                   <span>{project.number}</span>
                   <div className="project-orbit" />
                   <div className="project-cross">✳</div>
                 </div>
+
                 <p className="project-tech">{project.tech}</p>
                 <h3>{project.name}</h3>
-                <p className="project-description">{project.description}</p>
+                <p className="project-description">
+                  {project.description}
+                </p>
+
                 <a
                   className="project-link"
                   href={project.link}
@@ -348,18 +484,25 @@ function App() {
           </div>
         </section>
 
-        <section className="content-section interests-section" id="interests">
+        {/* INTERESTS */}
+        <section
+          className={chapterClass("interests", "interests-section")}
+          id="interests"
+        >
           <p className="eyebrow">CHAPTER 05 — BEYOND CODE</p>
+
           <h2>
             ALWAYS
             <br />
             <em>EXPLORING.</em>
           </h2>
+
           <p className="section-copy">
             Interested in frontend development, creative UI design, emerging
             technologies, problem solving and learning through real-world
             projects.
           </p>
+
           <div className="interest-list">
             <span>01 / WEB DEVELOPMENT</span>
             <span>02 / CREATIVE DESIGN</span>
@@ -368,13 +511,19 @@ function App() {
           </div>
         </section>
 
-        <section className="content-section contact-section" id="contact">
+        {/* CONTACT */}
+        <section
+          className={chapterClass("contact", "contact-section")}
+          id="contact"
+        >
           <p className="eyebrow">CHAPTER 06 — LET'S CONNECT</p>
+
           <h2>
             HAVE A
             <br />
             <em>PROJECT?</em>
           </h2>
+
           <p className="section-copy">
             Have an opportunity or project in mind? Send me a message directly
             through this form.
@@ -450,6 +599,7 @@ function App() {
                 Message sent successfully! Thank you for contacting me.
               </p>
             )}
+
             {formStatus === "error" && (
               <p className="form-error">
                 Message could not be sent. Please try again or email me
@@ -463,8 +613,12 @@ function App() {
           </a>
 
           <div className="social-row">
-            <a href={github} target="_blank" rel="noreferrer">GITHUB ↗</a>
-            <a href={linkedin} target="_blank" rel="noreferrer">LINKEDIN ↗</a>
+            <a href={github} target="_blank" rel="noreferrer">
+              GITHUB ↗
+            </a>
+            <a href={linkedin} target="_blank" rel="noreferrer">
+              LINKEDIN ↗
+            </a>
           </div>
 
           <a
@@ -477,10 +631,19 @@ function App() {
         </section>
       </main>
 
+      {/* FOOTER */}
       <footer className="footer">
         <span>© 2026 VISHAL KUMAR PRASAD</span>
         <span>DESIGNED & BUILT WITH PASSION</span>
-        <a href="#home">BACK TO TOP ↑</a>
+        <a
+          href="#home"
+          onClick={(e) => {
+            e.preventDefault();
+            openChapter("home");
+          }}
+        >
+          BACK TO TOP ↑
+        </a>
       </footer>
     </div>
   );

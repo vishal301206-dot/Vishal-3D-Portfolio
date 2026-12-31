@@ -1044,3 +1044,146 @@ textarea {
     transition: none !important;
   }
 }
+
+/* CINEMATIC SECTION TRANSITIONS */
+
+.chapter-panel {
+  scroll-margin-top: 105px;
+  position: relative;
+  transform-origin: center;
+}
+
+.chapter-panel.chapter-active {
+  animation: chapterReveal 0.85s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.about-section.chapter-active {
+  animation-name: aboutReveal;
+}
+
+.skills-section.chapter-active {
+  animation-name: skillsReveal;
+}
+
+.experience-section.chapter-active {
+  animation-name: experienceReveal;
+}
+
+.projects-section.chapter-active {
+  animation-name: projectsReveal;
+}
+
+.interests-section.chapter-active {
+  animation-name: interestsReveal;
+}
+
+.contact-section.chapter-active {
+  animation-name: contactReveal;
+}
+
+@keyframes chapterReveal {
+  from {
+    opacity: 0;
+    transform: translateY(55px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aboutReveal {
+  from {
+    opacity: 0;
+    transform: translateX(-70px) scale(.96);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes skillsReveal {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(14deg) translateY(35px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes experienceReveal {
+  from {
+    opacity: 0;
+    transform: translateX(75px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes projectsReveal {
+  from {
+    opacity: 0;
+    transform: scale(.9) translateY(45px);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes interestsReveal {
+  from {
+    opacity: 0;
+    transform: perspective(800px) rotateX(-12deg) translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(800px) rotateX(0) translateY(0);
+  }
+}
+
+@keyframes contactReveal {
+  from {
+    opacity: 0;
+    transform: scale(.94);
+    filter: brightness(1.8) blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) blur(0);
+  }
+}
+
+.chapter-nav a {
+  cursor: pointer;
+  transition: color .3s ease, transform .3s ease;
+}
+
+.chapter-nav a:hover {
+  color: #ff8738;
+  transform: translateY(-4px);
+}
+
+.chapter-nav a.active {
+  color: #ff8738;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-panel.chapter-active {
+    animation: none;
+  }
+}
