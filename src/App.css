@@ -449,11 +449,9 @@ textarea {
 /* CHAPTER NAVIGATION */
 
 .chapter-nav {
-  position: fixed;
-  top: 86px;
-  left: 0;
-  right: 0;
-  z-index: 100;
+  position: sticky;
+  top: 0;
+  z-index: 15;
   min-height: 68px;
   display: flex;
   justify-content: space-between;
@@ -1187,28 +1185,5 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .chapter-panel.chapter-active {
     animation: none;
-  }
-}
-
-/* FIXED CHAPTER NAVIGATION */
-.content-section,
-.chapter-panel {
-  scroll-margin-top: 175px;
-}
-
-@media (max-width: 700px) {
-  .chapter-nav {
-    top: 68px;
-    min-height: 58px;
-    gap: 22px;
-  }
-
-  .chapter-nav a {
-    min-width: 58px;
-  }
-
-  .content-section,
-  .chapter-panel {
-    scroll-margin-top: 140px;
   }
 }
